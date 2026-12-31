@@ -149,7 +149,7 @@ bool liboai::Authorization::SetOrganizationFile(const std::filesystem::path& pat
 	if (std::filesystem::exists(path) && std::filesystem::is_regular_file(path) && std::filesystem::file_size(path) > 0) {
 		std::ifstream file(path);
 		if (file.is_open()) {
-			std::getline(file, this->key_);
+			std::getline(file, this->org_);
 			if (this->openai_auth_headers_.count("OpenAI-Organization") > 0) {
 				this->openai_auth_headers_.erase("OpenAI-Organization");
 			}
