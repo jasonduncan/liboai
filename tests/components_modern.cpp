@@ -100,6 +100,11 @@ void test_components(const std::string& root) {
         {"output_format", "webp"}, {"output_compression", 85}, {"quality", "high"}};
     echoed(images.create_json(image_body), image_body, "/images/generations");
     echoed(images.create_json_async(image_body).get(), image_body, "/images/generations");
+    echoed(images.create_json_at("/images", image_body), image_body, "/images");
+    std::string image_path = "/images";
+    auto image_future = images.create_json_at_async(image_path, image_body);
+    image_path = "/mutated";
+    echoed(image_future.get(), image_body, "/images");
 
     const std::string binary("\0\1\2\xff", 4);
     TempFile input(binary), output("placeholder");
