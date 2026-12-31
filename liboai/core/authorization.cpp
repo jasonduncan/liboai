@@ -16,6 +16,14 @@ bool liboai::Authorization::SetKey(std::string_view key) noexcept {
 	return false;
 }
 
+bool liboai::Authorization::SetKeyHeader(std::string_view header_name, std::string_view key) noexcept {
+	if (!header_name.empty() && !key.empty()) {
+		this->openai_auth_headers_[std::string(header_name)] = std::string(key);
+		return true;
+	}
+	return false;
+}
+
 bool liboai::Authorization::SetAzureKey(std::string_view key) noexcept {
 	if (!key.empty()) {
 		this->key_ = key;
