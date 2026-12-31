@@ -47,6 +47,19 @@ namespace liboai {
 			LIBOAI_EXPORT bool SetKey(std::string_view key) noexcept;
 
 			/*
+				@brief Sets an authorization key to be sent in a custom header
+					(e.g. "x-api-key" for providers with non-Bearer auth schemes).
+					May be called multiple times to set several headers; each call
+					inserts or overwrites a single {header_name, key} pair. Does
+					not affect the key returned by GetKey().
+				@param header_name : The name of the header to send the key in.
+				@param key : The authorization key value.
+				@returns True if the key was set successfully, false otherwise.
+			*/
+			[[nodiscard]]
+			LIBOAI_EXPORT bool SetKeyHeader(std::string_view header_name, std::string_view key) noexcept;
+
+			/*
 				@brief Sets the authorization key for the Azure OpenAI API
 					as the passed string.
 				@param key : The authorization key to use in Azure component calls.

@@ -21,6 +21,13 @@ static Authorization& Authorizer() noexcept;
 bool SetKey(std::string_view key) noexcept;
 ```
 
+<h3>Set API Key Header</h3>
+<p>Sets an API key to send in a custom header, such as <code>x-api-key</code>, for providers that do not use the <code>Authorization: Bearer</code> scheme. Each call adds or overwrites one header, so it can be called several times with different header names. It does not change the key returned by <code>GetKey</code>.</p>
+
+```cpp
+bool SetKeyHeader(std::string_view header_name, std::string_view key) noexcept;
+```
+
 <h3>Set Azure API Key</h3>
 <p>Sets the Azure API key to use in subsequent component calls.</p>
 
