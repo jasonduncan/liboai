@@ -4,10 +4,12 @@
 	authorization.h : liboai authorization header.
 		This header file provides declarations for authorization
 		directives for authorizing requests with the OpenAI API.
-		Each component class makes use of a single object accessed
-		via liboai::Authorization::Authorizer() to retrieve and use
-		user-set authorization information to successfully complete
-		component API requests.
+		By default each component class makes use of a single object
+		accessed via liboai::Authorization::Authorizer() to retrieve
+		and use user-set authorization information to successfully
+		complete component API requests. A separate Authorization
+		object can be passed to liboai::OpenAI (or to a component
+		constructor) to keep its settings apart from the singleton.
 */
 
 #define _CRT_SECURE_NO_WARNINGS
