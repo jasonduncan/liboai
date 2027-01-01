@@ -116,6 +116,14 @@ std::future<liboai::ApiResult> liboai::Images::create_json_async(const nlohmann:
     return std::async(std::launch::async, [this, body, options]() mutable { return this->create_json(body, options); });
 }
 
+liboai::ApiResult liboai::Images::create_json_at(const std::string& path, const nlohmann::json& body, const RequestOptions& options) const & {
+    return detail::request(this->openai_root_, "POST", path, std::optional<nlohmann::json>{std::in_place, body}, {}, options);
+}
+
+std::future<liboai::ApiResult> liboai::Images::create_json_at_async(const std::string& path, const nlohmann::json& body, const RequestOptions& options) const & {
+    return std::async(std::launch::async, [this, path, body, options]() mutable { return this->create_json_at(path, body, options); });
+}
+
 liboai::ApiResult liboai::Images::create_edit_multipart(const netimpl::components::Multipart& parts, const RequestOptions& options) const & {
     return detail::multipart_request(this->openai_root_, "/images/edits", parts, options);
 }

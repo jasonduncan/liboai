@@ -7,7 +7,7 @@ Every operation below also has an `_async` variant. Results use `ApiResult` (`re
 | Component | Operations |
 | --- | --- |
 | ChatCompletion | `create_json(body, options)`, `create_stream(body, callback, options)`, `retrieve(id, options)`, `update(id, body, options)`, `remove(id, options)`, `list(query, options)`, `list_messages(id, query, options)` |
-| Images | `create_json(body, options)`, `create_edit_multipart(parts, options)`, `create_stream(body, callback, options)`, `create_edit_stream(parts, callback, options)` |
+| Images | `create_json(body, options)`, `create_json_at(path, body, options)`, `create_edit_multipart(parts, options)`, `create_stream(body, callback, options)`, `create_edit_stream(parts, callback, options)` |
 | Embeddings, Moderations | `create_json(body, options)` |
 | Audio | `speech_json(body, options)`, `speech_bytes(body, callback, options)`, `speech_stream(body, callback, options)`, `transcribe_multipart(parts, options)`, `translate_multipart(parts, options)`, `transcribe_stream(parts, callback, options)` |
 | Files | `list_with_options(query, options)`, `create_multipart(parts, options)`, `content(id, options)` |
@@ -21,6 +21,8 @@ Use JSON `messages` for modern conversations. Preserve the complete assistant me
 ## Images and multipart data
 
 Generation JSON can include `model`, `quality`, `background`, `output_format`, and `output_compression` where the selected model supports them. Image output is retained in `response.raw_json`, including `data[*].b64_json`; the library does not decode or write it automatically.
+
+`create_json_at` sends the same request to a caller-supplied path for compatible providers that do not serve `/images/generations`. The path is appended to the configured API root, must start with `/`, and is sent as given, without encoding or validation. For example, `create_json_at("/images", body)` posts to `<root>/images`. Prefer `create_json` for the OpenAI API.
 
 Multipart methods take `netimpl::components::Multipart`. Use repeated `image[]` file parts for multiple edit inputs, `mask` for an optional mask, and text parts for options. This representation preserves field names and repeated fields. For nested multipart options use the API's bracket notation (for example `expires_after[seconds]`); it does not automatically flatten JSON. Files are uploaded as bytes, not encoded into JSON. [Image edit reference](https://developers.openai.com/api/reference/resources/images/methods/edit)
 

@@ -163,6 +163,9 @@ namespace liboai {
 			// Modern raw APIs preserve all JSON fields. See documentation/maintenance/MODERN_COMPONENTS.md.
 			LIBOAI_EXPORT ApiResult create_json(const nlohmann::json& body, const RequestOptions& options = {}) const &;
 			LIBOAI_EXPORT std::future<ApiResult> create_json_async(const nlohmann::json& body, const RequestOptions& options = {}) const &;
+			// Same as create_json, but posts to a path relative to the API root (e.g. "/images") for compatible providers.
+			LIBOAI_EXPORT ApiResult create_json_at(const std::string& path, const nlohmann::json& body, const RequestOptions& options = {}) const &;
+			LIBOAI_EXPORT std::future<ApiResult> create_json_at_async(const std::string& path, const nlohmann::json& body, const RequestOptions& options = {}) const &;
 			LIBOAI_EXPORT ApiResult create_edit_multipart(const netimpl::components::Multipart& parts, const RequestOptions& options = {}) const &;
 			LIBOAI_EXPORT std::future<ApiResult> create_edit_multipart_async(const netimpl::components::Multipart& parts, const RequestOptions& options = {}) const &;
 			LIBOAI_EXPORT ParsedStreamResult create_stream(const nlohmann::json& body, SseCallback callback, const RequestOptions& options = {}) const &;
