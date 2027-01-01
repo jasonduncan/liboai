@@ -16,6 +16,8 @@ namespace liboai {
 	class Azure final : private Network {
 		public:
 			Azure(const std::string &root): Network(root) {}
+			// Uses auth instead of the Authorizer() singleton; auth must outlive this component.
+			Azure(const std::string &root, Authorization& auth): Network(root), auth_(auth) {}
 			NON_COPYABLE(Azure)
 			NON_MOVABLE(Azure)
 			~Azure() = default;

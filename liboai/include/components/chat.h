@@ -843,6 +843,8 @@ namespace liboai {
 	class ChatCompletion final : private Network {
 		public:
 			ChatCompletion(const std::string &root): Network(root) {}
+			// Uses auth instead of the Authorizer() singleton; auth must outlive this component.
+			ChatCompletion(const std::string &root, Authorization& auth): Network(root), auth_(auth) {}
 			NON_COPYABLE(ChatCompletion)
 			NON_MOVABLE(ChatCompletion)
 			~ChatCompletion() = default;

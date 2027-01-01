@@ -18,6 +18,8 @@ namespace liboai {
 	class Edits final : private Network {
 		public:
 			Edits(const std::string &root): Network(root) {}
+			// Uses auth instead of the Authorizer() singleton; auth must outlive this component.
+			Edits(const std::string &root, Authorization& auth): Network(root), auth_(auth) {}
 			NON_COPYABLE(Edits)
 			NON_MOVABLE(Edits)
 			~Edits() = default;

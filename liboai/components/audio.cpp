@@ -100,7 +100,7 @@ liboai::FutureResponse liboai::Audio::speech_async(const std::string& model, con
 }
 
 liboai::ApiResult liboai::Audio::speech_json(const nlohmann::json& body, const RequestOptions& options) const & {
-    return detail::request(this->openai_root_, "POST", "/audio/speech", std::optional<nlohmann::json>{std::in_place, body}, {}, options);
+    return detail::request(this->auth_, this->openai_root_, "POST", "/audio/speech", std::optional<nlohmann::json>{std::in_place, body}, {}, options);
 }
 
 std::future<liboai::ApiResult> liboai::Audio::speech_json_async(const nlohmann::json& body, const RequestOptions& options) const & {
@@ -108,7 +108,7 @@ std::future<liboai::ApiResult> liboai::Audio::speech_json_async(const nlohmann::
 }
 
 liboai::ApiResult liboai::Audio::transcribe_multipart(const netimpl::components::Multipart& parts, const RequestOptions& options) const & {
-    return detail::multipart_request(this->openai_root_, "/audio/transcriptions", parts, options);
+    return detail::multipart_request(this->auth_, this->openai_root_, "/audio/transcriptions", parts, options);
 }
 
 std::future<liboai::ApiResult> liboai::Audio::transcribe_multipart_async(const netimpl::components::Multipart& parts, const RequestOptions& options) const & {
@@ -117,7 +117,7 @@ std::future<liboai::ApiResult> liboai::Audio::transcribe_multipart_async(const n
 }
 
 liboai::ApiResult liboai::Audio::translate_multipart(const netimpl::components::Multipart& parts, const RequestOptions& options) const & {
-    return detail::multipart_request(this->openai_root_, "/audio/translations", parts, options);
+    return detail::multipart_request(this->auth_, this->openai_root_, "/audio/translations", parts, options);
 }
 
 std::future<liboai::ApiResult> liboai::Audio::translate_multipart_async(const netimpl::components::Multipart& parts, const RequestOptions& options) const & {
@@ -128,7 +128,7 @@ std::future<liboai::ApiResult> liboai::Audio::translate_multipart_async(const ne
 liboai::ParsedStreamResult liboai::Audio::speech_stream(const nlohmann::json& body, SseCallback callback, const RequestOptions& options) const & {
     auto payload = body;
     payload["stream_format"] = "sse";
-    return detail::parsed_stream_request(this->openai_root_, "POST", "/audio/speech", payload, {}, options, std::move(callback));
+    return detail::parsed_stream_request(this->auth_, this->openai_root_, "POST", "/audio/speech", payload, {}, options, std::move(callback));
 }
 
 std::future<liboai::ParsedStreamResult> liboai::Audio::speech_stream_async(const nlohmann::json& body, SseCallback callback, const RequestOptions& options) const & {
@@ -138,7 +138,7 @@ std::future<liboai::ParsedStreamResult> liboai::Audio::speech_stream_async(const
 liboai::ApiResult liboai::Audio::speech_bytes(const nlohmann::json& body, RawStreamCallback callback, const RequestOptions& options) const & {
     auto payload = body;
     payload["stream_format"] = "audio";
-    return detail::request(this->openai_root_, "POST", "/audio/speech", payload, {}, options, std::move(callback));
+    return detail::request(this->auth_, this->openai_root_, "POST", "/audio/speech", payload, {}, options, std::move(callback));
 }
 
 std::future<liboai::ApiResult> liboai::Audio::speech_bytes_async(const nlohmann::json& body, RawStreamCallback callback, const RequestOptions& options) const & {
@@ -149,7 +149,7 @@ liboai::ParsedStreamResult liboai::Audio::transcribe_stream(const netimpl::compo
     auto form = parts;
     form.parts.erase(std::remove_if(form.parts.begin(), form.parts.end(), [](const auto& p) { return p.name == "stream"; }), form.parts.end());
     form.parts.emplace_back("stream", "true");
-    return detail::parsed_multipart_stream_request(this->openai_root_, "/audio/transcriptions", form, options, std::move(callback));
+    return detail::parsed_multipart_stream_request(this->auth_, this->openai_root_, "/audio/transcriptions", form, options, std::move(callback));
 }
 
 std::future<liboai::ParsedStreamResult> liboai::Audio::transcribe_stream_async(const netimpl::components::Multipart& parts, SseCallback callback, const RequestOptions& options) const & {
