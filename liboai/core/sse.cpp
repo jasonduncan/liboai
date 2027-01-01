@@ -97,19 +97,33 @@ liboai::ParsedStreamResult parse_request(const liboai::SseCallback& callback, Se
 }
 }
 
+liboai::ParsedStreamResult liboai::detail::parsed_stream_request(const Authorization& auth,
+    const std::string& root, const std::string& method, const std::string& path,
+    const std::optional<nlohmann::json>& body, const Query& query,
+    const RequestOptions& options, const SseCallback& callback) {
+    return parse_request(callback, [&](const RawStreamCallback& raw) {
+        return request(auth, root, method, path, body, query, options, raw);
+    });
+}
+
 liboai::ParsedStreamResult liboai::detail::parsed_stream_request(const std::string& root,
     const std::string& method, const std::string& path,
     const std::optional<nlohmann::json>& body, const Query& query,
     const RequestOptions& options, const SseCallback& callback) {
+    return parsed_stream_request(Authorization::Authorizer(), root, method, path, body, query, options, callback);
+}
+
+liboai::ParsedStreamResult liboai::detail::parsed_multipart_stream_request(const Authorization& auth,
+    const std::string& root, const std::string& path,
+    const netimpl::components::Multipart& parts,
+    const RequestOptions& options, const SseCallback& callback) {
     return parse_request(callback, [&](const RawStreamCallback& raw) {
-        return request(root, method, path, body, query, options, raw);
+        return multipart_request(auth, root, path, parts, options, raw);
     });
 }
 
 liboai::ParsedStreamResult liboai::detail::parsed_multipart_stream_request(const std::string& root,
     const std::string& path, const netimpl::components::Multipart& parts,
     const RequestOptions& options, const SseCallback& callback) {
-    return parse_request(callback, [&](const RawStreamCallback& raw) {
-        return multipart_request(root, path, parts, options, raw);
-    });
+    return parsed_multipart_stream_request(Authorization::Authorizer(), root, path, parts, options, callback);
 }

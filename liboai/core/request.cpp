@@ -20,8 +20,8 @@ void validate_header(const std::string& name, const std::string& value) {
         if ((c < 32 && c != '\t') || c == 127)
             throw std::invalid_argument("Invalid HTTP header value");
 }
-Headers make_headers(const RequestOptions& options, bool multipart) {
-    auto headers = Authorization::Authorizer().GetAuthorizationHeaders();
+Headers make_headers(const Authorization& auth, const RequestOptions& options, bool multipart) {
+    auto headers = auth.GetAuthorizationHeaders();
     // Credentials and framing belong to the authorizer/transport, never extra headers.
     for (const auto& item : options.headers) {
         validate_header(item.first, item.second);
@@ -41,13 +41,13 @@ Headers make_headers(const RequestOptions& options, bool multipart) {
     for (const auto& item : headers) validate_header(item.first, item.second);
     return headers;
 }
-void configure(netimpl::Session& session, const std::string& root, const std::string& path,
-               const Query& query, const RequestOptions& options, bool multipart,
-               const std::optional<RawStreamCallback>& stream) {
+void configure(netimpl::Session& session, const Authorization& auth, const std::string& root,
+               const std::string& path, const Query& query, const RequestOptions& options,
+               bool multipart, const std::optional<RawStreamCallback>& stream) {
     if ((root.rfind("http://", 0) != 0 && root.rfind("https://", 0) != 0) ||
         root.find_first_of("\r\n?#") != std::string::npos || path.empty() || path[0] != '/')
         throw std::invalid_argument("Expected an HTTP(S) API root and absolute endpoint path");
-    auto timeout = Authorization::Authorizer().GetMaxTimeout();
+    auto timeout = auth.GetMaxTimeout();
     if (options.timeout) {
         if (options.timeout->count() < 0 || options.timeout->count() > LONG_MAX)
             throw std::invalid_argument("Timeout must fit a nonnegative millisecond count");
@@ -58,8 +58,8 @@ void configure(netimpl::Session& session, const std::string& root, const std::st
     url += path;
     const auto encoded = detail::encode_query(query);
     if (!encoded.empty()) url += "?" + encoded;
-    netimpl::set_options(session, netimpl::components::Url{url}, make_headers(options, multipart),
-        Authorization::Authorizer().GetProxies(), Authorization::Authorizer().GetProxyAuth(), timeout);
+    netimpl::set_options(session, netimpl::components::Url{url}, make_headers(auth, options, multipart),
+        auth.GetProxies(), auth.GetProxyAuth(), timeout);
     if (stream) {
         if (!*stream) throw std::invalid_argument("Stream callback must not be empty");
         netimpl::set_options(session, netimpl::components::WriteCallback{*stream});
@@ -119,21 +119,32 @@ std::string detail::encode_query(const Query& query) {
     }
     return result;
 }
+ApiResult detail::request(const Authorization& auth, const std::string& root, const std::string& method,
+                         const std::string& path, const std::optional<nlohmann::json>& body,
+                         const Query& query, const RequestOptions& options,
+                         const std::optional<RawStreamCallback>& stream) {
+    netimpl::Session session;
+    configure(session, auth, root, path, query, options, false, stream);
+    if (body) netimpl::set_options(session, netimpl::components::Body{body->dump()});
+    return session.ExecuteDetailed(method);
+}
 ApiResult detail::request(const std::string& root, const std::string& method, const std::string& path,
                          const std::optional<nlohmann::json>& body, const Query& query,
                          const RequestOptions& options, const std::optional<RawStreamCallback>& stream) {
+    return detail::request(Authorization::Authorizer(), root, method, path, body, query, options, stream);
+}
+ApiResult detail::multipart_request(const Authorization& auth, const std::string& root, const std::string& path,
+                                   const netimpl::components::Multipart& parts, const RequestOptions& options,
+                                   const std::optional<RawStreamCallback>& stream) {
     netimpl::Session session;
-    configure(session, root, path, query, options, false, stream);
-    if (body) netimpl::set_options(session, netimpl::components::Body{body->dump()});
-    return session.ExecuteDetailed(method);
+    configure(session, auth, root, path, {}, options, true, stream);
+    netimpl::set_options(session, parts);
+    return session.ExecuteDetailed("POST");
 }
 ApiResult detail::multipart_request(const std::string& root, const std::string& path,
                                    const netimpl::components::Multipart& parts, const RequestOptions& options,
                                    const std::optional<RawStreamCallback>& stream) {
-    netimpl::Session session;
-    configure(session, root, path, {}, options, true, stream);
-    netimpl::set_options(session, parts);
-    return session.ExecuteDetailed("POST");
+    return detail::multipart_request(Authorization::Authorizer(), root, path, parts, options, stream);
 }
 std::shared_ptr<const netimpl::components::Multipart> detail::snapshot_multipart(
     const netimpl::components::Multipart& parts) {
