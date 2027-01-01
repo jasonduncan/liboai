@@ -19,6 +19,8 @@ namespace liboai {
 	class Files final : private Network {
 		public:
 			Files(const std::string &root): Network(root) {}
+			// Uses auth instead of the Authorizer() singleton; auth must outlive this component.
+			Files(const std::string &root, Authorization& auth): Network(root), auth_(auth) {}
 			NON_COPYABLE(Files)
 			NON_MOVABLE(Files)
 			~Files() = default;

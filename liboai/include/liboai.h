@@ -55,19 +55,35 @@ namespace liboai {
 	class OpenAI {
 		public:
 			OpenAI(const std::string &root = "https://api.openai.com/v1"):
-				Audio(std::make_unique<liboai::Audio>(root)),
-				Azure(std::make_unique<liboai::Azure>(root)),
-				ChatCompletion(std::make_unique<liboai::ChatCompletion>(root)),
-				Completion(std::make_unique<liboai::Completions>(root)),
-				Edit(std::make_unique<liboai::Edits>(root)),
-				Embedding(std::make_unique<liboai::Embeddings>(root)),
-				Rerank(std::make_unique<liboai::Rerank>(root)),
-				File(std::make_unique<liboai::Files>(root)),
-				FineTune(std::make_unique<liboai::FineTunes>(root)),
-				Image(std::make_unique<liboai::Images>(root)),
-				Model(std::make_unique<liboai::Models>(root)),
-				Moderation(std::make_unique<liboai::Moderations>(root)),
-				Responses(std::make_unique<liboai::Responses>(root))
+				OpenAI(root, Authorization::Authorizer())
+			{}
+
+			/*
+				@brief Creates a client whose components use the given
+					Authorization object instead of the
+					Authorization::Authorizer() singleton, so that keys,
+					headers, proxies and timeouts are not shared with
+					other clients.
+
+				@param root           The API root URL.
+				@param authorization  Must outlive this object and any
+					asynchronous calls still in flight.
+			*/
+			OpenAI(const std::string &root, Authorization& authorization):
+				Audio(std::make_unique<liboai::Audio>(root, authorization)),
+				Azure(std::make_unique<liboai::Azure>(root, authorization)),
+				ChatCompletion(std::make_unique<liboai::ChatCompletion>(root, authorization)),
+				Completion(std::make_unique<liboai::Completions>(root, authorization)),
+				Edit(std::make_unique<liboai::Edits>(root, authorization)),
+				Embedding(std::make_unique<liboai::Embeddings>(root, authorization)),
+				Rerank(std::make_unique<liboai::Rerank>(root, authorization)),
+				File(std::make_unique<liboai::Files>(root, authorization)),
+				FineTune(std::make_unique<liboai::FineTunes>(root, authorization)),
+				Image(std::make_unique<liboai::Images>(root, authorization)),
+				Model(std::make_unique<liboai::Models>(root, authorization)),
+				Moderation(std::make_unique<liboai::Moderations>(root, authorization)),
+				Responses(std::make_unique<liboai::Responses>(root, authorization)),
+				auth(authorization)
 			{}
 			OpenAI(OpenAI const&) = delete;
 			OpenAI(OpenAI&&) = delete;
@@ -155,9 +171,11 @@ namespace liboai {
 		
 		public:			
 			/*
-				@brief Convenience reference to the Authorization class
-					singleton used to set authorization information.
+				@brief Reference to the Authorization object used by this
+					object's components: the Authorization::Authorizer()
+					singleton by default, or the instance passed to the
+					constructor.
 			*/
-			Authorization& auth = Authorization::Authorizer();
+			Authorization& auth;
 	};
 }

@@ -19,6 +19,8 @@ namespace liboai {
 	class Moderations final : private Network {
 		public:
 			Moderations(const std::string &root): Network(root) {}
+			// Uses auth instead of the Authorizer() singleton; auth must outlive this component.
+			Moderations(const std::string &root, Authorization& auth): Network(root), auth_(auth) {}
 			NON_COPYABLE(Moderations)
 			NON_MOVABLE(Moderations)
 			~Moderations() = default;

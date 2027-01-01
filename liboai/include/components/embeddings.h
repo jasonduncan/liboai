@@ -19,6 +19,8 @@ namespace liboai {
 	class Embeddings final : private Network {
 		public:
 			Embeddings(const std::string &root): Network(root) {}
+			// Uses auth instead of the Authorizer() singleton; auth must outlive this component.
+			Embeddings(const std::string &root, Authorization& auth): Network(root), auth_(auth) {}
 			NON_COPYABLE(Embeddings)
 			NON_MOVABLE(Embeddings)
 			~Embeddings() = default;

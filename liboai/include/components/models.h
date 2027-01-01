@@ -18,6 +18,8 @@ namespace liboai {
 	class Models final : private Network {
 		public:
 			Models(const std::string &root): Network(root) {}
+			// Uses auth instead of the Authorizer() singleton; auth must outlive this component.
+			Models(const std::string &root, Authorization& auth): Network(root), auth_(auth) {}
 			NON_COPYABLE(Models)
 			NON_MOVABLE(Models)
 			~Models() = default;

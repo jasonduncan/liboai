@@ -17,6 +17,8 @@ namespace liboai {
 			using StreamCallback = std::function<bool(std::string, intptr_t)>;
 
 			Responses(const std::string &root): Network(root) {}
+			// Uses auth instead of the Authorizer() singleton; auth must outlive this component.
+			Responses(const std::string &root, Authorization& auth): Network(root), auth_(auth) {}
 			NON_COPYABLE(Responses)
 			NON_MOVABLE(Responses)
 			~Responses() = default;

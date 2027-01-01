@@ -64,5 +64,16 @@ LIBOAI_EXPORT ApiResult request(const std::string& root, const std::string& meth
 LIBOAI_EXPORT ApiResult multipart_request(const std::string& root, const std::string& path,
     const netimpl::components::Multipart& parts, const RequestOptions& options = {},
     const std::optional<RawStreamCallback>& stream = std::nullopt);
+// Overloads with explicit authorization. The overloads above use the
+// Authorization::Authorizer() singleton. `auth` must outlive the call.
+LIBOAI_EXPORT ApiResult request(const Authorization& auth, const std::string& root,
+    const std::string& method, const std::string& path,
+    const std::optional<nlohmann::json>& body = std::nullopt,
+    const Query& query = {}, const RequestOptions& options = {},
+    const std::optional<RawStreamCallback>& stream = std::nullopt);
+LIBOAI_EXPORT ApiResult multipart_request(const Authorization& auth, const std::string& root,
+    const std::string& path, const netimpl::components::Multipart& parts,
+    const RequestOptions& options = {},
+    const std::optional<RawStreamCallback>& stream = std::nullopt);
 }
 }

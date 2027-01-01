@@ -228,7 +228,7 @@ std::string response_path(const std::string& id) {
 
 liboai::ApiResult liboai::Responses::create_with_options(const nlohmann::json& request,
     const RequestOptions& options, std::optional<StreamCallback> stream) const & {
-    return detail::request(openai_root_, "POST", "/responses", std::optional<nlohmann::json>{std::in_place, request}, {}, options, stream);
+    return detail::request(auth_, openai_root_, "POST", "/responses", std::optional<nlohmann::json>{std::in_place, request}, {}, options, stream);
 }
 liboai::FutureApiResult liboai::Responses::create_with_options_async(const nlohmann::json& request,
     const RequestOptions& options, std::optional<StreamCallback> stream) const & {
@@ -238,7 +238,7 @@ liboai::FutureApiResult liboai::Responses::create_with_options_async(const nlohm
 }
 liboai::ApiResult liboai::Responses::retrieve(const std::string& response_id, const Query& query,
     const RequestOptions& options, std::optional<StreamCallback> stream) const & {
-    return detail::request(openai_root_, "GET", response_path(response_id), std::nullopt, query, options, stream);
+    return detail::request(auth_, openai_root_, "GET", response_path(response_id), std::nullopt, query, options, stream);
 }
 liboai::FutureApiResult liboai::Responses::retrieve_async(const std::string& response_id, const Query& query,
     const RequestOptions& options, std::optional<StreamCallback> stream) const & {
@@ -247,14 +247,14 @@ liboai::FutureApiResult liboai::Responses::retrieve_async(const std::string& res
     });
 }
 liboai::ApiResult liboai::Responses::remove(const std::string& response_id, const RequestOptions& options) const & {
-    return detail::request(openai_root_, "DELETE", response_path(response_id), std::nullopt, {}, options);
+    return detail::request(auth_, openai_root_, "DELETE", response_path(response_id), std::nullopt, {}, options);
 }
 liboai::FutureApiResult liboai::Responses::remove_async(const std::string& response_id, const RequestOptions& options) const & {
     return std::async(std::launch::async, [this, response_id, options] { return remove(response_id, options); });
 }
 liboai::ApiResult liboai::Responses::cancel(const std::string& response_id,
     const nlohmann::json& request, const RequestOptions& options) const & {
-    return detail::request(openai_root_, "POST", response_path(response_id) + "/cancel", std::optional<nlohmann::json>{std::in_place, request}, {}, options);
+    return detail::request(auth_, openai_root_, "POST", response_path(response_id) + "/cancel", std::optional<nlohmann::json>{std::in_place, request}, {}, options);
 }
 liboai::FutureApiResult liboai::Responses::cancel_async(const std::string& response_id,
     const nlohmann::json& request, const RequestOptions& options) const & {
@@ -262,7 +262,7 @@ liboai::FutureApiResult liboai::Responses::cancel_async(const std::string& respo
 }
 liboai::ApiResult liboai::Responses::list_input_items(const std::string& response_id,
     const Query& query, const RequestOptions& options) const & {
-    return detail::request(openai_root_, "GET", response_path(response_id) + "/input_items", std::nullopt, query, options);
+    return detail::request(auth_, openai_root_, "GET", response_path(response_id) + "/input_items", std::nullopt, query, options);
 }
 liboai::FutureApiResult liboai::Responses::list_input_items_async(const std::string& response_id,
     const Query& query, const RequestOptions& options) const & {
@@ -270,14 +270,14 @@ liboai::FutureApiResult liboai::Responses::list_input_items_async(const std::str
 }
 
 liboai::ApiResult liboai::Responses::count_input_tokens(const nlohmann::json& request, const RequestOptions& options) const & {
-    return detail::request(openai_root_, "POST", "/responses/input_tokens", std::optional<nlohmann::json>{std::in_place, request}, {}, options);
+    return detail::request(auth_, openai_root_, "POST", "/responses/input_tokens", std::optional<nlohmann::json>{std::in_place, request}, {}, options);
 }
 liboai::FutureApiResult liboai::Responses::count_input_tokens_async(const nlohmann::json& request, const RequestOptions& options) const & {
     return std::async(std::launch::async, [this, request, options] { return count_input_tokens(request, options); });
 }
 
 liboai::ApiResult liboai::Responses::compact(const nlohmann::json& request, const RequestOptions& options) const & {
-    return detail::request(openai_root_, "POST", "/responses/compact", std::optional<nlohmann::json>{std::in_place, request}, {}, options);
+    return detail::request(auth_, openai_root_, "POST", "/responses/compact", std::optional<nlohmann::json>{std::in_place, request}, {}, options);
 }
 liboai::FutureApiResult liboai::Responses::compact_async(const nlohmann::json& request, const RequestOptions& options) const & {
     return std::async(std::launch::async, [this, request, options] { return compact(request, options); });
@@ -288,7 +288,7 @@ liboai::ParsedStreamResult liboai::Responses::create_stream(const nlohmann::json
     if (!request.is_object()) throw std::invalid_argument("Responses streaming request must be an object");
     auto body = request;
     body["stream"] = true;
-    return detail::parsed_stream_request(openai_root_, "POST", "/responses", body, {}, options, callback);
+    return detail::parsed_stream_request(auth_, openai_root_, "POST", "/responses", body, {}, options, callback);
 }
 liboai::FutureParsedStreamResult liboai::Responses::create_stream_async(const nlohmann::json& request,
     SseCallback callback, const RequestOptions& options) const & {
@@ -299,7 +299,7 @@ liboai::ParsedStreamResult liboai::Responses::retrieve_stream(const std::string&
     Query streaming_query;
     for (const auto& entry : query) if (entry.first != "stream") streaming_query.push_back(entry);
     streaming_query.emplace_back("stream", "true");
-    return detail::parsed_stream_request(openai_root_, "GET", response_path(response_id), std::nullopt, streaming_query, options, callback);
+    return detail::parsed_stream_request(auth_, openai_root_, "GET", response_path(response_id), std::nullopt, streaming_query, options, callback);
 }
 liboai::FutureParsedStreamResult liboai::Responses::retrieve_stream_async(const std::string& response_id,
     SseCallback callback, const Query& query, const RequestOptions& options) const & {

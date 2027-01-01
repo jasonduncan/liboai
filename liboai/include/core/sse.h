@@ -42,5 +42,15 @@ LIBOAI_EXPORT ParsedStreamResult parsed_stream_request(const std::string& root,
 LIBOAI_EXPORT ParsedStreamResult parsed_multipart_stream_request(const std::string& root,
     const std::string& path, const netimpl::components::Multipart& parts,
     const RequestOptions& options, const SseCallback& callback);
+// Overloads with explicit authorization. The overloads above use the
+// Authorization::Authorizer() singleton. `auth` must outlive the call.
+LIBOAI_EXPORT ParsedStreamResult parsed_stream_request(const Authorization& auth,
+    const std::string& root, const std::string& method, const std::string& path,
+    const std::optional<nlohmann::json>& body, const Query& query,
+    const RequestOptions& options, const SseCallback& callback);
+LIBOAI_EXPORT ParsedStreamResult parsed_multipart_stream_request(const Authorization& auth,
+    const std::string& root, const std::string& path,
+    const netimpl::components::Multipart& parts,
+    const RequestOptions& options, const SseCallback& callback);
 }
 }

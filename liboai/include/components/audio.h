@@ -20,6 +20,8 @@ namespace liboai {
 	class Audio final : private Network {
 		public:
 			Audio(const std::string &root): Network(root) {}
+			// Uses auth instead of the Authorizer() singleton; auth must outlive this component.
+			Audio(const std::string &root, Authorization& auth): Network(root), auth_(auth) {}
 			~Audio() = default;
 			Audio(const Audio&) = delete;
 			Audio(Audio&&) = delete;

@@ -95,7 +95,7 @@ std::future<bool> liboai::Files::download_async(const std::string& file_id, cons
 }
 
 liboai::ApiResult liboai::Files::create_multipart(const netimpl::components::Multipart& parts, const RequestOptions& options) const & {
-    return detail::multipart_request(this->openai_root_, "/files", parts, options);
+    return detail::multipart_request(this->auth_, this->openai_root_, "/files", parts, options);
 }
 
 std::future<liboai::ApiResult> liboai::Files::create_multipart_async(const netimpl::components::Multipart& parts, const RequestOptions& options) const & {
@@ -104,7 +104,7 @@ std::future<liboai::ApiResult> liboai::Files::create_multipart_async(const netim
 }
 
 liboai::ApiResult liboai::Files::list_with_options(const Query& query, const RequestOptions& options) const & {
-    return detail::request(this->openai_root_, "GET", "/files", std::nullopt, query, options);
+    return detail::request(this->auth_, this->openai_root_, "GET", "/files", std::nullopt, query, options);
 }
 
 std::future<liboai::ApiResult> liboai::Files::list_with_options_async(const Query& query, const RequestOptions& options) const & {
@@ -112,7 +112,7 @@ std::future<liboai::ApiResult> liboai::Files::list_with_options_async(const Quer
 }
 
 liboai::ApiResult liboai::Files::content(const std::string& id, const RequestOptions& options) const & {
-    return detail::request(this->openai_root_, "GET", "/files/" + detail::encode_path_segment(id) + "/content", std::nullopt, {}, options);
+    return detail::request(this->auth_, this->openai_root_, "GET", "/files/" + detail::encode_path_segment(id) + "/content", std::nullopt, {}, options);
 }
 
 std::future<liboai::ApiResult> liboai::Files::content_async(const std::string& id, const RequestOptions& options) const & {

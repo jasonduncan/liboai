@@ -4,11 +4,32 @@
 All authorization information should be set prior to the calling of any component methods such as <code>Images</code>, <code>Embeddings</code>, and so on. Failure to do so will result in a <code>liboai::OpenAIException</code> due to authorization failure on OpenAI's end.</p>
 
 <br>
+<h2>Separate Authorization per Client</h2>
+<p>By default every component uses the <code>liboai::Authorization::Authorizer()</code> singleton, so the key, organization, proxies and timeout are shared by the whole process. To work with several services that need different credentials, create one <code>liboai::Authorization</code> object per service and pass it to the <code>liboai::OpenAI</code> constructor (or to the constructor of a component owned by <code>OpenAI</code>, such as <code>liboai::ChatCompletion</code>).</p>
+
+```cpp
+liboai::Authorization first_auth, second_auth;
+liboai::OpenAI first("https://api.openai.com/v1", first_auth);
+liboai::OpenAI second("http://127.0.0.1:8012/v1", second_auth);
+
+if (!first.auth.SetKey("first-service-key")) { /* handle the error */ }
+second.auth.SetMaxTimeout(5000); // no key is sent: nothing is inherited from first_auth
+```
+
+<ul>
+<li>The <code>Authorization</code> object must outlive the client and any asynchronous calls still in flight, so declare it before the client.</li>
+<li><code>auth</code> refers to the object passed to the constructor. Settings made through it do not affect the singleton or other clients.</li>
+<li>Clients created without the second argument keep using the singleton, exactly as before.</li>
+<li>Do not modify an <code>Authorization</code> object while requests that use it are in flight.</li>
+<li>The independent resource clients (<code>Conversations</code>, <code>Batch</code>, <code>Uploads</code>, <code>VectorStores</code>, <code>Containers</code>, <code>Webhooks</code>, <code>Decisions</code>, <code>Skills</code>) do not accept an <code>Authorization</code> object yet and always use the singleton.</li>
+</ul>
+
+<br>
 <h2>Methods</h2>
 <p>This document covers the method(s) located in <code>authorization.h</code>. You can find their function signature(s) below.</p>
 
 <h3>Get Authorizer</h3>
-<p>Returns a reference to the <code>liboai::Authorization</code> singleton shared among all components.</p>
+<p>Returns a reference to the <code>liboai::Authorization</code> singleton shared among all components that were not given their own <code>Authorization</code> object.</p>
 
 ```cpp
 static Authorization& Authorizer() noexcept;

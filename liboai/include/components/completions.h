@@ -18,6 +18,8 @@ namespace liboai {
 	class Completions final : private Network {
 		public:
 			Completions(const std::string &root): Network(root) {}
+			// Uses auth instead of the Authorizer() singleton; auth must outlive this component.
+			Completions(const std::string &root, Authorization& auth): Network(root), auth_(auth) {}
 			NON_COPYABLE(Completions)
 			NON_MOVABLE(Completions)
 			~Completions() = default;

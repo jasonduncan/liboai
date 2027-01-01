@@ -117,4 +117,29 @@ void test_transport(const std::string& root) {
     bool invoked = false;
     rejects<liboai::exception::ApiError>([&] { bad.create_with_options({}, {}, [&](std::string, intptr_t) { invoked = true; return true; }); });
     require(!invoked, "HTTP error body must not be dispatched to stream callback");
+    // Explicit Authorization objects are isolated from each other and from the singleton,
+    // which still carries "default-org" and the 30 s timeout at this point.
+    liboai::Authorization first_auth, second_auth, bare_auth;
+    liboai::OpenAI first(root, first_auth), second(root, second_auth), bare(root, bare_auth), shared(root);
+    require(&first.auth == &first_auth && &shared.auth == &liboai::Authorization::Authorizer(),
+        "Client authorization binding");
+    require(first.auth.SetOrganization("first-org") && second.auth.SetOrganization("second-org"),
+        "Set isolated organizations");
+    const auto first_echo = first.Responses->create_with_options({{"input", "first"}}).response.raw_json;
+    const auto second_echo = second.Responses->create_with_options({{"input", "second"}}).response.raw_json;
+    const auto bare_echo = bare.Responses->create_with_options({{"input", "bare"}}).response.raw_json;
+    const auto shared_echo = shared.Responses->create_with_options({{"input", "shared"}}).response.raw_json;
+    require(first_echo.at("headers").at("openai-organization") == "first-org", "First client authorization");
+    require(second_echo.at("headers").at("openai-organization") == "second-org", "Second client authorization");
+    require(!bare_echo.at("headers").contains("openai-organization"), "No singleton leak into isolated client");
+    require(shared_echo.at("headers").at("openai-organization") == "default-org", "Default client keeps singleton");
+    require(first.Responses->create(nlohmann::json{{"input", "legacy"}}).raw_json["headers"]["openai-organization"] == "first-org",
+        "Legacy method uses client authorization");
+    // Parsed streaming must use the component's Authorization rather than the singleton.
+    liboai::Authorization quick_auth;
+    quick_auth.SetMaxTimeout(20);
+    liboai::Responses slow_stream(root + "/fixture/slow", quick_auth);
+    rejects<liboai::exception::TransportError>([&] {
+        slow_stream.create_stream({{"input", "slow"}}, [](const liboai::SseEvent&) { return true; });
+    });
 }

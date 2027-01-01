@@ -17,6 +17,8 @@ namespace liboai {
 class Rerank final : private Network {
 public:
     Rerank(const std::string& root) : Network(root) {}
+    // Uses auth instead of the Authorizer() singleton; auth must outlive this component.
+    Rerank(const std::string& root, Authorization& auth) : Network(root), auth_(auth) {}
     NON_COPYABLE(Rerank)
     NON_MOVABLE(Rerank)
     ~Rerank() = default;
